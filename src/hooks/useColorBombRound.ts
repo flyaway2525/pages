@@ -17,7 +17,7 @@ export type RoundState = {
   round: number;
 };
 
-type Handlers = { onSnip: () => void; onClear: () => void; onBoom: () => void; onTick: (urgent: boolean) => void };
+type Handlers = { onCorrect?: (wire: Wire) => void; onSnip: () => void; onClear: () => void; onBoom: () => void; onTick: (urgent: boolean) => void };
 
 const fresh = (level: Level, round: number): RoundState => {
   const wires = makeWires(level);
@@ -78,6 +78,7 @@ export function useColorBombRound(level: Level, handlers: Handlers) {
         return;
       }
       handlersRef.current.onSnip();
+      if (wire) handlersRef.current.onCorrect?.(wire);
       const done = s.done + 1;
       if (done >= level.cuts) {
         handlersRef.current.onClear();
