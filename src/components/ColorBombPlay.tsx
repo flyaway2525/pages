@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CLEARS_TO_UNLOCK, LEVELS, type Level } from '../lib/colorBomb';
+import { CLEARS_TO_UNLOCK, nextLevelOf, type Level, type Wire } from '../lib/colorBomb';
 import { useColorBombRound } from '../hooks/useColorBombRound';
 import { useColorBombSound } from '../hooks/useColorBombSound';
 import ColorBombPanel from './ColorBombPanel';
@@ -11,15 +11,18 @@ type Props = {
   clears: number;
   /** 解除に成功したとき（クリア回数を数える） */
   onCleared: () => void;
+  /** 正しく切った配線（図鑑に記録する） */
+  onFound: (wire: Wire) => void;
   onBack: () => void;
   onNext: () => void;
 };
 
 const formatTime = (ms: number) => (ms / 1000).toFixed(2).padStart(5, '0');
 
-export default function ColorBombPlay({ level, clears, onCleared, onBack, onNext }: Props) {
+export default function ColorBombPlay({ level, clears, onCleared, onFound, onBack, onNext }: Props) {
   const sound = useColorBombSound();
   const { state, remaining, cutWire, restart } = useColorBombRound(level, {
+    onCorrect: onFound,
     onSnip: sound.snip,
     onClear: sound.clear,
     onBoom: sound.boom,
@@ -37,7 +40,8 @@ export default function ColorBombPlay({ level, clears, onCleared, onBack, onNext
 
   const finished = state.status !== 'playing';
   const urgent = remaining <= 5000 && !finished;
-  const hasNext = LEVELS.some((l) => l.id === level.id + 1);
+  const next = nextLevelOf(level.id);
+  const hasNext = !!next;
   const unlockedNext = clears >= CLEARS_TO_UNLOCK && hasNext;
 
   return (
@@ -48,7 +52,7 @@ export default function ColorBombPlay({ level, clears, onCleared, onBack, onNext
           ← レベル選択
         </button>
         <span className="cb-level-name">
-          Lv.{level.id} {level.title}
+          {level.title}
         </span>
       </div>
 
@@ -105,7 +109,8 @@ export default function ColorBombPlay({ level, clears, onCleared, onBack, onNext
               )}
               {state.answer && (
                 <p className="cb-result-sub">
-                  正解は <Swatch hex={state.answer.color.hex} /> {state.answer.color.name}（{state.answer.color.hex.toUpperCase()}）
+                  正解は <Swatch hex={state.answer.color.hex} /> {state.answer.color.name}
+                  {state.answer.color.yomi && `（${state.answer.color.yomi}）`} {state.answer.color.hex.toUpperCase()}
                 </p>
               )}
             </>
@@ -116,7 +121,7 @@ export default function ColorBombPlay({ level, clears, onCleared, onBack, onNext
             </button>
             {unlockedNext && state.status === 'cleared' && (
               <button type="button" className="cb-button is-primary" onClick={onNext}>
-                Lv.{level.id + 1} へ進む
+                {next?.title} へ進む
               </button>
             )}
           </div>

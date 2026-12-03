@@ -178,9 +178,13 @@ pages/
 - 初回だけイントロが流れる（タップで送る・スキップ可。見たら二度と出ない。localStorage `color-bomb-intro-seen`）
 - 指示どおりのコードを規定本数切るとタイマーが止まって解除成功。違うコードを切るか時間切れで爆発
 - 終了後は全コードに色名とカラーコードを表示し、切ったコードと正解を示す（答え合わせ）
-- 同じレベルを 3 回解除すると次のレベルが解放される（localStorage `color-bomb-progress`）
-- レベル: 1 基本の六色 / 2 中間色 / 3 カラーコード / 4 伝統色 / 5 似て非なる色（「橙色ではなく、オレンジ色を切れ」）/ 6 総合試験
-- 色・レベル・指示の作り方は [src/lib/colorBomb.ts](src/lib/colorBomb.ts)。色の値は JIS 慣用色名などの近似値
+- ジャンルごとにレベルがあり、同じレベルを 3 回解除すると同じジャンルの次のレベルが解放される（localStorage `color-bomb-progress`）
+- ジャンル「基本」: 基本の六色 / 中間色 / カラーコード / 伝統色 / 似て非なる色（「橙色ではなく、オレンジ色を切れ」）/ 総合試験
+- ジャンル「和色大辞典」: 日本の伝統色 465 色。紅・黄金・翠・紫と墨の巻（系統別）/ 読みの巻（ひらがなで指示）/ 符号の巻（カラーコード）/ そっくりさんの巻（近い色ばかり）/ 和色皆伝
+- 和色図鑑: 正しく切った和色が記録され、465 色が埋まっていく（localStorage `color-bomb-dex`）
+- 配線は色名・読み・カラーコードがすべて別々になるように選ぶ。レベルごとに配線どうしの最低限の色の差（`minGap`）を決めて難しさを調整
+- レベルと指示の作り方は [src/lib/colorBomb.ts](src/lib/colorBomb.ts)、基本ジャンルの色は [src/lib/colorBombData.ts](src/lib/colorBombData.ts)（JIS 慣用色名などの近似値）
+- 和色 465 色のデータは [src/lib/wairoData.ts](src/lib/wairoData.ts)（出典: [和色大辞典](https://www.colordic.org/w)）。系統分けや色の距離は [src/lib/wairo.ts](src/lib/wairo.ts)
 - 効果音は Web Audio でその場で合成（[src/hooks/useColorBombSound.ts](src/hooks/useColorBombSound.ts)）
 
 ### About / Works / Blog / Contact
