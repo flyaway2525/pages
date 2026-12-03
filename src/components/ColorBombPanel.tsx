@@ -86,7 +86,9 @@ export default function ColorBombPanel({ wires, cut, reveal, mistake, answer, on
             )}
             {reveal && (
               <text x={mid} y={y - 12} className="cb-wire-label">
-                {w.color.name === w.color.hex.toUpperCase() ? w.color.name : `${w.color.name} ${w.color.hex.toUpperCase()}`}
+                {w.color.name === w.color.hex.toUpperCase()
+                  ? w.color.name
+                  : `${w.color.name}${w.color.yomi ? `（${w.color.yomi}）` : ''} ${w.color.hex.toUpperCase()}`}
               </text>
             )}
           </g>
