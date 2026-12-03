@@ -11,6 +11,7 @@ import ArtCraneGame from './pages/ArtCraneGame';
 import QuantumGomoku from './pages/QuantumGomoku';
 import EchoDodge from './pages/EchoDodge';
 import ToroGame from './pages/ToroGame';
+import ColorBomb from './pages/ColorBomb';
 import './App.css';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
       <Route path="/quantum-gomoku" element={<QuantumGomoku />} />
       <Route path="/echo-dodge" element={<EchoDodge />} />
       <Route path="/toro" element={<ToroGame />} />
+      <Route path="/color-bomb" element={<ColorBomb />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
