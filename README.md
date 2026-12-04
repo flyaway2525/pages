@@ -187,6 +187,17 @@ pages/
 - 和色 465 色のデータは [src/lib/wairoData.ts](src/lib/wairoData.ts)（出典: [和色大辞典](https://www.colordic.org/w)）。系統分けや色の距離は [src/lib/wairo.ts](src/lib/wairo.ts)
 - 効果音は Web Audio でその場で合成（[src/hooks/useColorBombSound.ts](src/hooks/useColorBombSound.ts)）
 
+### 全員天才IQテスト🧠 (`/genius-iq`)
+
+天才しかいない世界で IQ テストを受け、「凡人」と認めてもらうことを目指すゲーム。IQ は低いほど良い。
+
+- 4 択の問題が 8 問（32 問から出題）。制限時間は 1 問 8 秒
+- 審査員は何でもほめる: 正解、まちがいの答え（問題ごとの難癖）、1.8 秒より早い回答、6.5 秒より遅い回答、時間切れ
+- ほめられると IQ が上がる（正解 +20、ほかのほめどころ +15）。ほめどころが 1 つもないときだけ「凡」のハンコで IQ −12
+- IQ 100 から始まり、最終 IQ でランクと「凡人認定証 / 天才認定証」を出す。最低記録は localStorage `genius-iq-best`
+- 問題とほめ言葉は [src/lib/geniusIqQuestions.ts](src/lib/geniusIqQuestions.ts)（各問、ほめ言葉のないまちがいが 1 つ）、評価とランクは [src/lib/geniusIq.ts](src/lib/geniusIq.ts)
+- 効果音は Web Audio でその場で合成（[src/hooks/useGeniusIqSound.ts](src/hooks/useGeniusIqSound.ts)）
+
 ### About / Works / Blog / Contact
 
 現時点では静的なプレースホルダーページです。
