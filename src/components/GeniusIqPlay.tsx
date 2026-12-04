@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { JUDGES, PRAISE_LABEL, TIME_LIMIT, iqOf, type Verdict } from '../lib/geniusIq';
+import { JUDGES, PRAISE_LABEL, TIME_LIMIT, formatIq, iqOf, type Verdict } from '../lib/geniusIq';
+import { useCountUp } from '../hooks/useCountUp';
 import { useGeniusIqSound } from '../hooks/useGeniusIqSound';
 import { useGeniusIqTest } from '../hooks/useGeniusIqTest';
 
@@ -44,11 +45,8 @@ export default function GeniusIqPlay({ onFinish, onQuit }: Props) {
 
   // IQ は、反応が出たぶんだけ動かす
   const before = iqOf(test.verdicts.slice(0, verdict ? -1 : undefined));
-  const shown = !verdict
-    ? before
-    : plain
-      ? before + (stamped ? verdict.delta : 0)
-      : before + verdict.praises.slice(0, step).reduce((sum, p) => sum + p.points, 0);
+  const shown = !verdict || plain ? before : verdict.praises.slice(0, step).reduce((iq, p) => iq * p.mult, before);
+  const rolling = useCountUp(shown);
   const lastPraise = verdict && !plain && step > 0 ? verdict.praises[Math.min(step, verdict.praises.length) - 1] : null;
   const speaking = lastPraise ? lastPraise.judge : plain && step > 0 ? verdict!.plainJudge : -1;
 
@@ -66,8 +64,13 @@ export default function GeniusIqPlay({ onFinish, onQuit }: Props) {
         <span className="gq-iq" aria-live="polite">
           <small>IQ</small>
           <strong key={shown} className={verdict && step > 0 ? (plain ? 'is-down' : 'is-up') : undefined}>
-            {shown}
+            {formatIq(rolling)}
           </strong>
+          {lastPraise && (
+            <span key={`${test.index}-${step}`} className="gq-burst" aria-hidden="true">
+              ×{lastPraise.mult}
+            </span>
+          )}
         </span>
       </div>
 
@@ -135,14 +138,14 @@ export default function GeniusIqPlay({ onFinish, onQuit }: Props) {
                 <small>{PRAISE_LABEL[p.kind]}</small>
                 {p.text}
               </p>
-              <span className="gq-points">+{p.points}</span>
+              <span className="gq-points">×{p.mult}</span>
             </div>
           ))}
         {plain && step >= 1 && (
           <div className="gq-bubble is-plain">
             <span className="gq-bubble-face">{JUDGES[verdict!.plainJudge].face}</span>
             <p>{stamped ? verdict!.plainLine : '……………'}</p>
-            {stamped && <span className="gq-points">{verdict!.delta}</span>}
+            {stamped && <span className="gq-points">×1</span>}
           </div>
         )}
       </div>
