@@ -11,13 +11,14 @@ export const FAST_MS = 1800;
 export const SLOW_MS = 6500;
 export const START_IQ = 100;
 
-const POINTS = { correct: 20, praise: 15, plain: -12 };
+/** ほめられるたびに IQ が何倍になるか（ほめどころなしは ×1 のまま） */
+const MULT = { correct: 10, praise: 3 };
 
 export type Choice = { text: string; correct: boolean; praise?: string };
 export type Round = { question: Question; choices: Choice[] };
 
 export type PraiseKind = 'correct' | 'answer' | 'fast' | 'slow' | 'silent';
-export type Praise = { kind: PraiseKind; text: string; judge: number; points: number };
+export type Praise = { kind: PraiseKind; text: string; judge: number; mult: number };
 
 export type Verdict = {
   round: Round;
@@ -28,8 +29,8 @@ export type Verdict = {
   /** ほめどころがなかったときの、審査員のしぼり出した一言 */
   plainLine: string;
   plainJudge: number;
-  /** この問題で IQ がいくつ動いたか */
-  delta: number;
+  /** この問題で IQ が何倍になったか（ほめどころなしなら 1） */
+  mult: number;
 };
 
 export const JUDGES = [
@@ -83,39 +84,61 @@ export function makeTest(): Round[] {
 export function judge(round: Round, picked: number | null, elapsed: number): Verdict {
   const praises: Praise[] = [];
   let last = Math.floor(Math.random() * JUDGES.length);
-  const add = (kind: PraiseKind, text: string, points: number) => {
+  const add = (kind: PraiseKind, text: string, mult: number) => {
     // 同じ審査員が続けてしゃべらないように
     last = (last + 1 + Math.floor(Math.random() * (JUDGES.length - 1))) % JUDGES.length;
-    praises.push({ kind, text, points, judge: last });
+    praises.push({ kind, text, mult, judge: last });
   };
 
   if (picked === null) {
-    add('silent', pick(LINES.silent), POINTS.praise);
+    add('silent', pick(LINES.silent), MULT.praise);
   } else {
     const choice = round.choices[picked];
-    if (choice.correct) add('correct', pick(LINES.correct), POINTS.correct);
-    else if (choice.praise) add('answer', choice.praise, POINTS.praise);
-    if (elapsed < FAST_MS) add('fast', pick(LINES.fast), POINTS.praise);
-    else if (elapsed > SLOW_MS) add('slow', pick(LINES.slow), POINTS.praise);
+    if (choice.correct) add('correct', pick(LINES.correct), MULT.correct);
+    else if (choice.praise) add('answer', choice.praise, MULT.praise);
+    if (elapsed < FAST_MS) add('fast', pick(LINES.fast), MULT.praise);
+    else if (elapsed > SLOW_MS) add('slow', pick(LINES.slow), MULT.praise);
   }
 
-  const delta = praises.length > 0 ? praises.reduce((sum, p) => sum + p.points, 0) : POINTS.plain;
-  return { round, picked, elapsed, praises, plainLine: pick(LINES.plain), plainJudge: last, delta };
+  const mult = praises.reduce((m, p) => m * p.mult, 1);
+  return { round, picked, elapsed, praises, plainLine: pick(LINES.plain), plainJudge: last, mult };
 }
 
-export const iqOf = (verdicts: Verdict[]) => START_IQ + verdicts.reduce((sum, v) => sum + v.delta, 0);
+export const iqOf = (verdicts: Verdict[]) => verdicts.reduce((iq, v) => iq * v.mult, START_IQ);
+
+/** 大きな数を「65兆6100億」のように上から 2 つの単位で書く */
+export const formatIq = (n: number) => {
+  const units: [number, string][] = [
+    [1e16, '京'],
+    [1e12, '兆'],
+    [1e8, '億'],
+    [1e4, '万'],
+  ];
+  const i = units.findIndex(([u]) => n >= u);
+  if (i < 0) return String(Math.round(n));
+  const [u, name] = units[i];
+  const head = Math.floor(n / u);
+  const rest = units[i + 1] ? Math.floor((n % u) / units[i + 1][0]) : 0;
+  return `${head}${name}${rest > 0 ? `${rest}${units[i + 1][1]}` : ''}`;
+};
+
+/** 3 けたごとにカンマ */
+export const commaIq = (n: number) => Math.round(n).toLocaleString('en-US');
+
+/** これ以下なら凡人と認めてもらえる */
+export const BONJIN_MAX = 10000;
 
 // ---- ランク（IQ が低いほど良い） ----
 
 export type Rank = { title: string; comment: string; bonjin: boolean };
 
 const RANKS: [number, Rank][] = [
-  [10, { title: '完全なる凡人', comment: '審査員は、ついに一言もほめられなかった。あなたこそ、この世界でただ一人の凡人だ。', bonjin: true }],
-  [40, { title: '立派な凡人', comment: '堂々たるふつうっぷり。審査員たちは言葉を失っている。', bonjin: true }],
-  [76, { title: 'ほぼ凡人', comment: 'あと少しで、誰にもほめられない静かな毎日が手に入る。', bonjin: true }],
-  [99, { title: '凡人見習い', comment: 'ぎりぎり凡人側。だが、まだ天才のにおいが残っている。', bonjin: true }],
-  [150, { title: 'やっぱり天才', comment: '審査員「やはり天才だった！」……ほめ言葉の日々は続く。', bonjin: false }],
-  [220, { title: '大天才', comment: '審査員総立ち。あなたの銅像が建つらしい。', bonjin: false }],
+  [100, { title: '完全なる凡人', comment: '審査員は、ついに一言もほめられなかった。あなたこそ、この世界でただ一人の凡人だ。', bonjin: true }],
+  [300, { title: '立派な凡人', comment: '堂々たるふつうっぷり。審査員たちは言葉を失っている。', bonjin: true }],
+  [2700, { title: 'ほぼ凡人', comment: 'あと少しで、誰にもほめられない静かな毎日が手に入る。', bonjin: true }],
+  [BONJIN_MAX, { title: '凡人見習い', comment: 'ぎりぎり凡人側。だが、まだ天才のにおいが残っている。', bonjin: true }],
+  [1e6, { title: 'やっぱり天才', comment: '審査員「やはり天才だった！」……ほめ言葉の日々は続く。', bonjin: false }],
+  [1e10, { title: '大天才', comment: '審査員総立ち。あなたの銅像が建つらしい。', bonjin: false }],
 ];
 
 export const rankOf = (iq: number): Rank =>

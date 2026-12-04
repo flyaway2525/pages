@@ -2,7 +2,7 @@ import { useState } from 'react';
 import HomeIconLink from '../components/HomeIconLink';
 import GeniusIqPlay from '../components/GeniusIqPlay';
 import GeniusIqResult from '../components/GeniusIqResult';
-import { FAST_MS, QUESTION_COUNT, START_IQ, TIME_LIMIT, loadBest, rankOf, saveBest, iqOf, type Verdict } from '../lib/geniusIq';
+import { BONJIN_MAX, FAST_MS, QUESTION_COUNT, START_IQ, TIME_LIMIT, commaIq, formatIq, loadBest, rankOf, saveBest, iqOf, type Verdict } from '../lib/geniusIq';
 import { useGeniusIqSound } from '../hooks/useGeniusIqSound';
 import '../styles/pages/genius-iq.css';
 
@@ -57,7 +57,9 @@ export default function GeniusIq() {
             </span>
             <p>
               目指せ <strong>IQ 最低記録</strong>
-              <small>IQ {START_IQ} 未満で「凡人」認定</small>
+              <small>
+                IQ {formatIq(BONJIN_MAX)} 以下で「凡人」認定。{START_IQ} なら完全なる凡人
+              </small>
             </p>
           </div>
 
@@ -67,15 +69,15 @@ export default function GeniusIq() {
             </li>
             <li>審査員は何でもほめる。正解はもちろん、まちがいの答えも、答える速さも。</li>
             <li>
-              ほめられると <b className="is-up">IQ が上がる</b>。ほめどころが 1 つもない「ふつうのまちがい」だけが{' '}
-              <b className="is-down">IQ を下げる</b>。
+              IQ {START_IQ} からスタート。ほめられるたびに <b className="is-up">IQ が何倍にもはね上がる</b>（正解 ×10、ほかは ×3）。
+              ほめどころが 1 つもない「ふつうのまちがい」だけが <b className="is-down">IQ をそのまま（×1）</b>にしてくれる。
             </li>
             <li className="gq-rules-hint">ヒント: {FAST_MS / 1000} 秒より早く答えると「なんて早いんだ！」とほめられてしまう。</li>
           </ul>
 
           {best !== null && (
             <p className="gq-best">
-              あなたの最低 IQ <strong>{best}</strong>（{rankOf(best).title}）
+              あなたの最低 IQ <strong>{commaIq(best)}</strong>（{rankOf(best).title}）
             </p>
           )}
 
