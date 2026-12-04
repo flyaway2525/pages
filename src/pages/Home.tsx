@@ -10,6 +10,7 @@ const links = [
   { to: '/toro', label: 'とろ', desc: '「と」と「ろ」だけで世界をつくる' },
   { to: '/color-bomb', label: '色彩検定爆弾処理班💣', desc: '指示された色のコードを切って爆弾を解除' },
   { to: '/genius-iq', label: '全員天才IQテスト🧠', desc: '何でもほめられる世界で、凡人認定を目指す' },
+  { to: '/gift-exchange', label: 'プレゼント交換くじ🎁', desc: 'クリスマス会の「誰が誰に渡すか」を演出つきで決める' },
   { to: '/about', label: 'About', desc: '自己紹介・プロフィール' },
   { to: '/works', label: 'Works', desc: '制作物・ポートフォリオ' },
   { to: '/blog', label: 'Blog', desc: '記事・ノート' },
