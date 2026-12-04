@@ -198,6 +198,22 @@ pages/
 - 問題とほめ言葉は [src/lib/geniusIqQuestions.ts](src/lib/geniusIqQuestions.ts)（各問、ほめ言葉のないまちがいが 1 つ）、評価とランクは [src/lib/geniusIq.ts](src/lib/geniusIq.ts)
 - 効果音は Web Audio でその場で合成（[src/hooks/useGeniusIqSound.ts](src/hooks/useGeniusIqSound.ts)）
 
+### プレゼント交換くじ🎁 (`/gift-exchange`)
+
+クリスマスのプレゼント交換会で、誰が誰にプレゼントを渡すかを 1 人ずつ演出つきで発表するツール。
+
+- メンバーを登録（4〜50 人。「、」区切りでまとめて追加可）。途中で閉じても続きから再開できる（localStorage `gift-exchange-session`）
+- 決まりごと（[src/lib/giftExchange.ts](src/lib/giftExchange.ts)）
+  - 自分には渡さない
+  - 発表の順番もくじで決め、1 人ずつ発表する
+  - 最後の 2 人の段階で結果が分かりきらない: 残り 2 人の渡す人が、残りのもらう人に含まれないようにする（最後まで五分五分）
+  - それより前でも「この人はもう 1 人にしか渡せない」状態をできるだけ作らない（4 人のときは途中で 1 回だけ確定することがある）
+  - 公平さ: 条件を満たす（順番, 組み合わせ）を一様に選ぶ。条件が名前の入れかえに対して対称なので、どの 2 人の組も確率 1/(人数-1)
+- 演出は [src/components/giftEffects/](src/components/giftEffects/) に 1 つずつ置き、`index.ts` の `EFFECTS` に登録する（目標 50 種類。いまはルーレット・プレゼントボックス・あみだくじの 3 種類）
+  - 演出は `EffectProps`（渡す人・もらう人・候補・効果音）を受け取り、もらう人に決まるところまで見せて `onDone` を呼ぶ
+  - 「おまかせ」だと毎回ちがう演出になる。最後の 1 組は決まっているので、演出なしでドラムロールだけ
+- 効果音は Web Audio でその場で合成（[src/hooks/useGiftSound.ts](src/hooks/useGiftSound.ts)）
+
 ### About / Works / Blog / Contact
 
 現時点では静的なプレースホルダーページです。

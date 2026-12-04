@@ -13,6 +13,7 @@ import EchoDodge from './pages/EchoDodge';
 import ToroGame from './pages/ToroGame';
 import ColorBomb from './pages/ColorBomb';
 import GeniusIq from './pages/GeniusIq';
+import GiftExchange from './pages/GiftExchange';
 import './App.css';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
       <Route path="/toro" element={<ToroGame />} />
       <Route path="/color-bomb" element={<ColorBomb />} />
       <Route path="/genius-iq" element={<GeniusIq />} />
+      <Route path="/gift-exchange" element={<GiftExchange />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
