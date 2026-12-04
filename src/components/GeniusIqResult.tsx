@@ -1,4 +1,5 @@
-import { PRAISE_LABEL, START_IQ, iqOf, rankOf, type Verdict } from '../lib/geniusIq';
+import { BONJIN_MAX, PRAISE_LABEL, commaIq, formatIq, iqOf, rankOf, type Verdict } from '../lib/geniusIq';
+import { useCountUp } from '../hooks/useCountUp';
 
 // 結果発表: 最終 IQ、ランク（凡人認定証 or 天才認定証）、1 問ごとのふりかえり。
 
@@ -14,10 +15,11 @@ const SHARE_URL = 'https://flyaway2525.github.io/pages/genius-iq';
 
 export default function GeniusIqResult({ verdicts, best, onRetry, onTitle }: Props) {
   const iq = iqOf(verdicts);
+  const rolling = useCountUp(iq, 1600);
   const rank = rankOf(iq);
   const plains = verdicts.filter((v) => v.praises.length === 0).length;
   const isRecord = best === null || iq < best;
-  const shareText = `天才しかいない世界のIQテストで「${rank.title}」認定されました。IQ ${iq}（ふつうと言われた回数 ${plains}/${verdicts.length}）`;
+  const shareText = `天才しかいない世界のIQテストで「${rank.title}」認定されました。IQ ${commaIq(iq)}（ふつうと言われた回数 ${plains}/${verdicts.length}）`;
 
   return (
     <section className="gq-result">
@@ -25,7 +27,8 @@ export default function GeniusIqResult({ verdicts, best, onRetry, onTitle }: Pro
         <p className="gq-cert-head">{rank.bonjin ? '凡 人 認 定 証' : '天 才 認 定 証'}</p>
         <p className="gq-cert-iq">
           <small>IQ</small>
-          <strong>{iq}</strong>
+          <strong className={commaIq(iq).length > 11 ? 'is-huge' : commaIq(iq).length > 7 ? 'is-big' : undefined}>{commaIq(rolling)}</strong>
+          {iq >= 1e4 && <span className="gq-cert-ja">（{formatIq(iq)}）</span>}
         </p>
         <p className="gq-cert-title">{rank.title}</p>
         <p className="gq-cert-comment">{rank.comment}</p>
@@ -35,7 +38,7 @@ export default function GeniusIqResult({ verdicts, best, onRetry, onTitle }: Pro
           {isRecord ? (
             <strong className="gq-record">最低記録を更新！</strong>
           ) : (
-            <>これまでの最低 IQ {best}</>
+            <>これまでの最低 IQ {commaIq(best!)}</>
           )}
         </p>
         {rank.bonjin && (
@@ -46,7 +49,7 @@ export default function GeniusIqResult({ verdicts, best, onRetry, onTitle }: Pro
       </div>
 
       <p className="gq-result-goal">
-        {rank.bonjin ? '晴れて凡人に一歩近づいた。' : `IQ ${START_IQ} 未満で「凡人」と認めてもらえる。`}
+        {rank.bonjin ? '晴れて凡人に一歩近づいた。' : `IQ ${formatIq(BONJIN_MAX)} 以下で「凡人」と認めてもらえる。`}
         ほめどころのない答えを探せ。
       </p>
 
@@ -66,11 +69,11 @@ export default function GeniusIqResult({ verdicts, best, onRetry, onTitle }: Pro
               </p>
               <p className="gq-review-tags">
                 {v.praises.length === 0 ? (
-                  <span className="gq-tag is-plain">凡 {v.delta}</span>
+                  <span className="gq-tag is-plain">凡 ×1</span>
                 ) : (
                   v.praises.map((p, k) => (
                     <span key={k} className={`gq-tag is-${p.kind}`}>
-                      {PRAISE_LABEL[p.kind]} +{p.points}
+                      {PRAISE_LABEL[p.kind]} ×{p.mult}
                     </span>
                   ))
                 )}
